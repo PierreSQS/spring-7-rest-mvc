@@ -127,8 +127,8 @@ Each code block is surrounded by blank lines, otherwise it is not rendered:
 
 - **Main path first.** Side facts only if they help to understand.
 - **The cause first, the mechanism only if asked.** Answer a "why" in one or two sentences that name their
-  subject: "`BeerControllerRestAssuredTest` runs before Maven writes `target/oa3.yml`, so it needs a copy that is
-  already there" - not the Maven phases, the plugin executions and the second-order risks. If the mechanism is not
+  subject: "`spring.jpa.open-in-view=false`, so a lazy relation read after the repository call throws
+  `LazyInitializationException`" - not the internals behind it. If the mechanism is not
   the subject of the document, leave it out.
 - **Short.** One idea per paragraph. If a section grows, cut, do not add.
 - **Explain every technical term** the first time it appears, in a few words (e.g. *singleton*: one single container for the whole test run).
