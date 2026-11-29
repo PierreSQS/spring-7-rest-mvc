@@ -126,6 +126,10 @@ Each code block is surrounded by blank lines, otherwise it is not rendered:
 ## 5. Writing style
 
 - **Main path first.** Side facts only if they help to understand.
+- **The cause first, the mechanism only if asked.** Answer a "why" in one or two sentences that name their
+  subject: "`BeerControllerRestAssuredTest` runs before Maven writes `target/oa3.yml`, so it needs a copy that is
+  already there" - not the Maven phases, the plugin executions and the second-order risks. If the mechanism is not
+  the subject of the document, leave it out.
 - **Short.** One idea per paragraph. If a section grows, cut, do not add.
 - **Explain every technical term** the first time it appears, in a few words (e.g. *singleton*: one single container for the whole test run).
 - **Name every thing in full:** the file path, "la branche `notes`", "le dépôt Git", the exact collection name.
@@ -155,6 +159,7 @@ Check:
 - [ ] every code block comes from Git, cuts are marked `// ...`;
 - [ ] every branch cited is pushed and written in full;
 - [ ] no unexplained technical term or variable, no "le dossier", every abstract sentence has its example;
+- [ ] every "why" gives its cause first, in named sentences, with no tool internals unless they are the subject;
 - [ ] no list of ideas not done (they are GitHub issues);
 - [ ] new document on `notes` -> line in `README.md`.
 
