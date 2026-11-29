@@ -21,7 +21,7 @@ import static io.restassured.RestAssured.given;
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 27-11-2026
+ * Modified by Pierrot on 29-11-2026
  */
 @ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -29,9 +29,9 @@ import static io.restassured.RestAssured.given;
 // - the nested configuration class makes Spring Boot stop looking for Spring7RestMvcApplication.
 // - @Import makes Spring Boot register this test class itself as configuration, so its annotations count.
 // - @ComponentScan (active thanks to @Import) then finds Spring7RestMvcApplication again.
-@Import(BeerControllerRestAssuredTest.TestSecurityConfig.class)
+@Import(BeerControllerRestAssuredIT.TestSecurityConfig.class)
 @ComponentScan(basePackages = {"guru.springframework.spring7restmvc"})
-public class BeerControllerRestAssuredTest {
+public class BeerControllerRestAssuredIT {
 
     OpenApiValidationFilter validationFilter = new OpenApiValidationFilter(OpenApiInteractionValidator
             .createForSpecificationUrl("oa3.yml")

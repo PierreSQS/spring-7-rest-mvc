@@ -109,7 +109,7 @@ Do not fix JT's code on the side: name the problem, propose an issue, let him de
 
 ## 4. Security
 
-The API is an **OAuth2 resource server** (`spring-boot-starter-security-oauth2-resource-server`). `SpringSecConfig` (`@EnableWebSecurity`, `@Profile("!test")`: not loaded under the `test` profile, which only `BeerControllerRestAssuredTest` activates, Chap376 of Section 41) leaves the springdoc URLs open (Chap375) and requires authentication on every other request, validating JWTs:
+The API is an **OAuth2 resource server** (`spring-boot-starter-security-oauth2-resource-server`). `SpringSecConfig` (`@EnableWebSecurity`, `@Profile("!test")`: not loaded under the `test` profile, which only `BeerControllerRestAssuredIT` activates, Chap376 of Section 41) leaves the springdoc URLs open (Chap375) and requires authentication on every other request, validating JWTs:
 
 ```java
 http.authorizeHttpRequests(authorize -> authorize
