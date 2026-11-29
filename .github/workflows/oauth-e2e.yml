@@ -49,6 +49,7 @@ jobs:
         env:
           AUTH_E2E_CLIENT_SECRET: ${{ secrets.AUTH_E2E_CLIENT_SECRET }}
         run: |
+          # With nullglob, a missing JAR leaves an empty array instead of the literal pattern.
           shopt -s nullglob
           auth_server_jars=(auth-server/target/spring-7-auth-server-*.jar)
           if (( ${#auth_server_jars[@]} != 1 )); then
@@ -66,6 +67,7 @@ jobs:
         if: always()
         shell: bash
         run: |
+          # This runner-local directory holds the startup log and the server PID used for cleanup.
           pid_file="$RUNNER_TEMP/issue69-auth/auth-server.pid"
           if [[ -f "$pid_file" ]]; then
             kill -- "$(cat "$pid_file")" 2>/dev/null || true
