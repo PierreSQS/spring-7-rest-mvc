@@ -140,7 +140,7 @@ Et la classe de test apporte sa propre chaîne de filtres, qui autorise tout :
 
 Le commit suivant ([`7446a837`](https://github.com/PierreSQS/spring-7-rest-mvc/commit/7446a837), Sec41_Chap376-X) ajoute au-dessus de ces annotations un commentaire qui explique pourquoi **les deux** sont nécessaires.
 
-**Pourquoi :** la classe de configuration `TestSecurityConfig` est **imbriquée** dans la classe de test, donc son `permitAll` ne vaut que pour cette classe. Mais une configuration imbriquée a un effet de bord : Spring Boot arrête de chercher la classe `Spring7RestMvcApplication`. `@Import` fait compter les annotations de la classe de test elle-même, et `@ComponentScan` retrouve alors l'application. C'est la **règle R31** de [`docs/regles-a-retenir.md`](regles-a-retenir.md).
+**Pourquoi :** la classe de configuration `TestSecurityConfig` est **imbriquée** dans la classe de test, donc son `permitAll` ne vaut que pour cette classe. Mais une configuration imbriquée a un effet de bord : Spring Boot arrête de chercher la classe `Spring7RestMvcApplication`. `@Import` fait importer la classe de test elle-même comme classe de configuration ; du coup son `@ComponentScan` est exécuté, et il retrouve `Spring7RestMvcApplication`. C'est la **règle R31** de [`docs/regles-a-retenir.md`](regles-a-retenir.md).
 
 **Preuve :** retirer `@Import` ou `@ComponentScan` fait échouer le démarrage du contexte avec *Unable to start web server*, chacune ayant été retirée à son tour.
 
@@ -169,7 +169,9 @@ Le commit suivant ([`7446a837`](https://github.com/PierreSQS/spring-7-rest-mvc/c
 
 **Pourquoi :** le contrat est la promesse faite aux clients de l'API. Un filtre la vérifie sur chaque appel, sans écrire une seule assertion de plus.
 
-Et pourquoi une **copie** plutôt que le fichier généré : `BeerControllerRestAssuredTest` tourne pendant la phase des tests, et Maven n'écrit `target/oa3.yml` qu'**après** les tests. Au moment où `BeerControllerRestAssuredTest` en a besoin, le fichier généré n'existe donc pas encore — d'où la copie `src/test/resources/oa3.yml`, qui est là, elle, avant que les tests démarrent.
+Et pourquoi une **copie** plutôt que le fichier généré : à ce chapitre, la classe s'appelle `BeerControllerRestAssuredTest` et c'est **Surefire** qui la lance, en phase `test`, alors que Maven n'écrit `target/oa3.yml` qu'en phase `integration-test`. Au moment où `BeerControllerRestAssuredTest` en a besoin, le fichier généré n'existe donc pas encore — d'où la copie `src/test/resources/oa3.yml`, qui est là, elle, avant que les tests démarrent.
+
+Cette raison est tombée depuis : le ticket #70 a renommé la classe en `BeerControllerRestAssuredIT` ([`19e43f11`](https://github.com/PierreSQS/spring-7-rest-mvc/commit/19e43f11)), donc c'est **Failsafe** qui la lance, en phase `integration-test`, après `springdoc-openapi-maven-plugin` — déclaré avant `maven-failsafe-plugin` dans `pom.xml`, et Maven exécute les plugins d'une même phase dans leur ordre de déclaration. `target/oa3.yml` existe désormais quand `BeerControllerRestAssuredIT` démarre ; la copie `src/test/resources/oa3.yml` reste en place, mais ce n'est plus la phase qui l'impose.
 
 Le commit est rouge, et la raison est dans le contrat. Pour les champs `createdDate` et `updateDate`, `src/test/resources/oa3.yml` déclare :
 

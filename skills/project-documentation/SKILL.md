@@ -148,7 +148,9 @@ Each code block is surrounded by blank lines, otherwise it is not rendered:
 - **Describes the code of one branch** -> that branch.
 - **Every new document on `notes` gets its line in the root `README.md` of `notes`, in the same commit.**
 - **Lesson reviews** (`docs/secNN[-chapNNN]-<topic>-improvements.md`, on `notes`) are snapshots: they name the
-  branch(es) and commit(s) they describe and are **never updated** afterwards.
+  branch(es) and commit(s) they describe and are **never rewritten** to describe newer code. The one change
+  allowed is a **correction**: when a later commit makes a sentence false, fix that sentence and name the
+  commit that made it false; the header keeps the commit the review describes.
 - Links to code on lesson branches use a commit SHA, not a branch name, so they keep pointing to the same code.
 
 ## 7. Before handing over
