@@ -51,11 +51,10 @@ public class CustomerServiceJPA implements CustomerService {
 
     @Override
     public boolean deleteCustomerById(UUID customerId) {
-        if(customerRepository.existsById(customerId)){
-            customerRepository.deleteById(customerId);
+        return customerRepository.findById(customerId).map(foundCustomer -> {
+            customerRepository.delete(foundCustomer);
             return true;
-        }
-        return false;
+        }).orElse(false);
     }
 
     // The patching itself lives in CustomerMapper.updateCustomerFromDto: MapStruct copies every field
