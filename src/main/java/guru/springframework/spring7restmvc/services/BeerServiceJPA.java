@@ -6,7 +6,6 @@ import guru.springframework.spring7restmvc.model.BeerDTO;
 import guru.springframework.spring7restmvc.model.BeerStyle;
 import guru.springframework.spring7restmvc.repositories.BeerRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,10 +19,9 @@ import java.util.UUID;
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 06-10-2026
+ * Modified by Pierrot on 04-12-2026
  */
 @Service
-@Primary
 @RequiredArgsConstructor
 public class BeerServiceJPA implements BeerService {
     private static final int DEFAULT_PAGE = 0;

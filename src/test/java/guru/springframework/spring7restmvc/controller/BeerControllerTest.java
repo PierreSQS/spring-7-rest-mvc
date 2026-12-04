@@ -1,8 +1,9 @@
 package guru.springframework.spring7restmvc.controller;
 
 import guru.springframework.spring7restmvc.model.BeerDTO;
+import guru.springframework.spring7restmvc.model.BeerStyle;
 import guru.springframework.spring7restmvc.services.BeerService;
-import guru.springframework.spring7restmvc.services.BeerServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -16,6 +17,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,7 +40,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 22-09-2026
+ * Modified by Pierrot on 04-12-2026
  */
 @WebMvcTest(BeerController.class)
 @ExtendWith(MockitoExtension.class)
@@ -61,18 +64,54 @@ class BeerControllerTest {
     @Captor
     ArgumentCaptor<BeerDTO> beerArgumentCaptor;
 
-    // JUnit creates a new test instance per test method, so this is a fresh fixture each time
-    BeerServiceImpl beerServiceImpl = new BeerServiceImpl();
+    BeerDTO beerDTO1, beerDTO2, beerDTO3;
+
+    @BeforeEach
+    void setUp() {
+        beerDTO1 = BeerDTO.builder()
+                .id(UUID.randomUUID())
+                .version(1)
+                .beerName("Galaxy Cat")
+                .beerStyle(BeerStyle.PALE_ALE)
+                .upc("12356")
+                .price(new BigDecimal("12.99"))
+                .quantityOnHand(122)
+                .createdDate(LocalDateTime.now())
+                .updateDate(LocalDateTime.now())
+                .build();
+
+        beerDTO2 = BeerDTO.builder()
+                .id(UUID.randomUUID())
+                .version(1)
+                .beerName("Crank")
+                .beerStyle(BeerStyle.PALE_ALE)
+                .upc("12356222")
+                .price(new BigDecimal("11.99"))
+                .quantityOnHand(392)
+                .createdDate(LocalDateTime.now())
+                .updateDate(LocalDateTime.now())
+                .build();
+
+        beerDTO3 = BeerDTO.builder()
+                .id(UUID.randomUUID())
+                .version(1)
+                .beerName("Sunshine City")
+                .beerStyle(BeerStyle.IPA)
+                .upc("12356")
+                .price(new BigDecimal("13.99"))
+                .quantityOnHand(144)
+                .createdDate(LocalDateTime.now())
+                .updateDate(LocalDateTime.now())
+                .build();
+    }
 
     @Test
     void testPatchBeer() throws Exception {
-        BeerDTO beer = getFirstBeer();
-
         Map<String, Object> beerMap = Map.of("beerName", "New Name");
 
-        given(beerService.patchBeerById(any(), any())).willReturn(Optional.of(beer));
+        given(beerService.patchBeerById(any(), any())).willReturn(Optional.of(beerDTO1));
 
-        mockMvc.perform(patch(BeerController.BEER_PATH_ID, beer.getId())
+        mockMvc.perform(patch(BeerController.BEER_PATH_ID, beerDTO1.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(beerMap)))
@@ -80,7 +119,7 @@ class BeerControllerTest {
 
         verify(beerService).patchBeerById(uuidArgumentCaptor.capture(), beerArgumentCaptor.capture());
 
-        assertThat(uuidArgumentCaptor.getValue()).isEqualTo(beer.getId());
+        assertThat(uuidArgumentCaptor.getValue()).isEqualTo(beerDTO1.getId());
         assertThat(beerArgumentCaptor.getValue().getBeerName()).isEqualTo(beerMap.get("beerName"));
     }
 
@@ -99,17 +138,15 @@ class BeerControllerTest {
 
     @Test
     void testDeleteBeer() throws Exception {
-        BeerDTO beer = getFirstBeer();
-
         given(beerService.deleteById(any())).willReturn(true);
 
-        mockMvc.perform(delete(BeerController.BEER_PATH_ID, beer.getId())
+        mockMvc.perform(delete(BeerController.BEER_PATH_ID, beerDTO1.getId())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNoContent());
 
         verify(beerService).deleteById(uuidArgumentCaptor.capture());
 
-        assertThat(uuidArgumentCaptor.getValue()).isEqualTo(beer.getId());
+        assertThat(uuidArgumentCaptor.getValue()).isEqualTo(beerDTO1.getId());
     }
 
     @Test
@@ -123,60 +160,54 @@ class BeerControllerTest {
 
     @Test
     void testUpdateBeer() throws Exception {
-        BeerDTO beer = getFirstBeer();
+        given(beerService.updateBeerById(any(), any())).willReturn(Optional.of(beerDTO1));
 
-        given(beerService.updateBeerById(any(), any())).willReturn(Optional.of(beer));
-
-        mockMvc.perform(put(BeerController.BEER_PATH_ID, beer.getId())
+        mockMvc.perform(put(BeerController.BEER_PATH_ID, beerDTO1.getId())
                         .accept(MediaType.APPLICATION_JSON)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonMapper.writeValueAsString(beer)))
+                        .content(jsonMapper.writeValueAsString(beerDTO1)))
                 .andExpect(status().isNoContent());
 
         verify(beerService).updateBeerById(uuidArgumentCaptor.capture(), beerArgumentCaptor.capture());
 
-        assertThat(uuidArgumentCaptor.getValue()).isEqualTo(beer.getId());
-        assertThat(beerArgumentCaptor.getValue().getBeerName()).isEqualTo(beer.getBeerName());
+        assertThat(uuidArgumentCaptor.getValue()).isEqualTo(beerDTO1.getId());
+        assertThat(beerArgumentCaptor.getValue().getBeerName()).isEqualTo(beerDTO1.getBeerName());
     }
 
     @Test
     void testUpdateBeerNotFound() throws Exception {
-        BeerDTO beer = getFirstBeer();
-
         given(beerService.updateBeerById(any(), any())).willReturn(Optional.empty());
 
         mockMvc.perform(put(BeerController.BEER_PATH_ID, UUID.randomUUID())
                         .accept(MediaType.APPLICATION_JSON)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonMapper.writeValueAsString(beer)))
+                        .content(jsonMapper.writeValueAsString(beerDTO1)))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void testUpdateBeerBlankName() throws Exception {
-        BeerDTO beer = getFirstBeer();
-        beer.setBeerName("");
+        beerDTO1.setBeerName("");
 
-        mockMvc.perform(put(BeerController.BEER_PATH_ID, beer.getId())
+        mockMvc.perform(put(BeerController.BEER_PATH_ID, beerDTO1.getId())
                         .accept(MediaType.APPLICATION_JSON)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonMapper.writeValueAsString(beer)))
+                        .content(jsonMapper.writeValueAsString(beerDTO1)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.length()").value(1));
     }
 
     @Test
     void testCreateNewBeer() throws Exception {
-        BeerDTO beer = getFirstBeer();
-        beer.setVersion(null);
-        beer.setId(null);
+        beerDTO1.setVersion(null);
+        beerDTO1.setId(null);
 
-        given(beerService.saveNewBeer(any(BeerDTO.class))).willReturn(getAllBeers().get(1));
+        given(beerService.saveNewBeer(any(BeerDTO.class))).willReturn(beerDTO2);
 
         mockMvc.perform(post(BeerController.BEER_PATH)
                         .accept(MediaType.APPLICATION_JSON)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonMapper.writeValueAsString(beer)))
+                        .content(jsonMapper.writeValueAsString(beerDTO1)))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"));
     }
@@ -195,13 +226,13 @@ class BeerControllerTest {
 
     @Test
     void testListBeers() throws Exception {
-        given(beerService.listBeers(any(), any(), any(), any(), any())).willReturn(new PageImpl<>(getAllBeers()));
+        given(beerService.listBeers(any(), any(), any(), any(), any())).willReturn(new PageImpl<>(List.of(beerDTO1, beerDTO2, beerDTO3)));
 
         mockMvc.perform(get(BeerController.BEER_PATH)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.content.length()").value(getAllBeers().size()));
+                .andExpect(jsonPath("$.content.length()").value(3));
     }
 
     @Test
@@ -214,24 +245,13 @@ class BeerControllerTest {
 
     @Test
     void getBeerById() throws Exception {
-        BeerDTO testBeer = getFirstBeer();
+        given(beerService.getBeerById(beerDTO1.getId())).willReturn(Optional.of(beerDTO1));
 
-        given(beerService.getBeerById(testBeer.getId())).willReturn(Optional.of(testBeer));
-
-        mockMvc.perform(get(BeerController.BEER_PATH_ID, testBeer.getId())
+        mockMvc.perform(get(BeerController.BEER_PATH_ID, beerDTO1.getId())
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.id").value(testBeer.getId().toString()))
-                .andExpect(jsonPath("$.beerName").value(testBeer.getBeerName()));
-    }
-
-    /** The map-based service only supplies the sample DTOs here; the mocked {@link BeerService} answers. */
-    private List<BeerDTO> getAllBeers() {
-        return beerServiceImpl.listBeers(null, null, false, null, null).getContent();
-    }
-
-    private BeerDTO getFirstBeer() {
-        return getAllBeers().getFirst();
+                .andExpect(jsonPath("$.id").value(beerDTO1.getId().toString()))
+                .andExpect(jsonPath("$.beerName").value(beerDTO1.getBeerName()));
     }
 }
