@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 21-09-2026
+ * Modified by Pierrot on 05-12-2026
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -42,7 +42,7 @@ public class BeerController {
     @DeleteMapping(BEER_PATH_ID)
     public ResponseEntity<Void> deleteById(@PathVariable("beerId") UUID beerId){
 
-        if (!Boolean.TRUE.equals(beerService.deleteById(beerId))){
+        if (!beerService.deleteById(beerId)){
             throw new NotFoundException();
         }
 

@@ -19,7 +19,7 @@ import java.util.UUID;
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 04-12-2026
+ * Modified by Pierrot on 05-12-2026
  */
 @Service
 @RequiredArgsConstructor
@@ -117,7 +117,7 @@ public class BeerServiceJPA implements BeerService {
     }
 
     @Override
-    public Boolean deleteById(UUID beerId) {
+    public boolean deleteById(UUID beerId) {
         if (beerRepository.existsById(beerId)) {
             beerRepository.deleteById(beerId);
             return true;

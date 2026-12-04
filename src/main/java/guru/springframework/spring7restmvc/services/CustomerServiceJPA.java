@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 04-12-2026
+ * Modified by Pierrot on 05-12-2026
  */
 @Service
 @RequiredArgsConstructor
@@ -50,7 +50,7 @@ public class CustomerServiceJPA implements CustomerService {
     }
 
     @Override
-    public Boolean deleteCustomerById(UUID customerId) {
+    public boolean deleteCustomerById(UUID customerId) {
         if(customerRepository.existsById(customerId)){
             customerRepository.deleteById(customerId);
             return true;
