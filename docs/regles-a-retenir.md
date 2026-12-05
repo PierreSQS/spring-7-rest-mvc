@@ -442,6 +442,29 @@ Sinon, il ne prouve rien.
 Exemples : `BeerTest.testRemoveCategoryUnlinksBothSides` (rouge sur la ligne de JT),
 `convertCSVKeepsAccentedCharacters` (rouge sur le CSV cassé).
 
+**Quel rouge compte ?** Seul un **échec** : le test va jusqu'à sa vérification, et elle dit non
+(`AssertionError`). Une **erreur** veut dire que le test a planté avant d'arriver à sa vérification :
+elle ne prouve rien sur ce qu'on voulait vérifier. IntelliJ les distingue d'un coup d'œil :
+
+| Icône dans IntelliJ | Sorte | Ce que ça prouve |
+|---|---|---|
+| croix **jaune** | échec, compté dans `Failures:` | la vérification voulue a dit non : c'est le bon rouge |
+| point d'exclamation **rouge** | erreur (une exception), comptée dans `Errors:` | le test a planté avant : rien |
+
+Exemple dans le projet : `BeerControllerIT.testPatchBeerNameTooLong` vérifie qu'un PATCH refusé nomme
+le champ en cause (`jsonPath("$[0].beerName")`), commit
+[`d6ad2e04`](https://github.com/PierreSQS/spring-7-rest-mvc/commit/d6ad2e049d2ca80420f1823aeaa3c05622b49f5b)
+sur la branche `110-spring-sec-maven-deps-sb420`. La correction est dans `handleJPAViolations` de
+`CustomErrorController`, la méthode qui transforme l'exception du commit en réponse `400`.
+
+- **Toute la méthode en commentaire :** erreur, `ServletException: ... TransactionSystemException:
+  Could not commit JPA transaction`. Plus rien n'attrape l'exception, le test plante avant son `jsonPath`.
+- **Seul le bloc `if (rootCause instanceof ConstraintViolationException cve)` en commentaire :** échec,
+  `No value at JSON path "$[0].beerName"`. La méthode répond encore, avec un `400` vide comme avant la
+  correction, et le test le détecte.
+
+Pour obtenir le bon rouge, on retire **seulement la correction**, pas ce qui fait tourner le test.
+
 ### R11 — `@WebMvcTest` ne charge que la couche web
 
 - Une classe `@Configuration` (comme `SpringSecConfig`) doit être importée : `@Import(SpringSecConfig.class)`.
