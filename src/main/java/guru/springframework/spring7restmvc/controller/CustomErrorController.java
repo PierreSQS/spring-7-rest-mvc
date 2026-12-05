@@ -18,7 +18,7 @@ import java.util.Map;
 @ControllerAdvice
 public class CustomErrorController {
 
-    @ExceptionHandler
+    @ExceptionHandler(TransactionSystemException.class)
     ResponseEntity<List<Map<String, String>>> handleJPAViolations(TransactionSystemException exception){
         Throwable rootCause = exception.getRootCause();
 
