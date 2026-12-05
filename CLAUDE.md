@@ -68,7 +68,7 @@ controller -> services -> repositories -> entities
 | Package | Responsibility | Rules to preserve |
 |---|---|---|
 | `controller` | REST endpoints returning `ResponseEntity` | Reuse path constants such as `BEER_PATH` (`/api/v1/beer`) and `BEER_PATH_ID`; tests reference them. Validate DTOs with `@Validated`. |
-| `model` | API contracts: `BeerDTO`, `CustomerDTO` | Keep the Bean Validation annotations, and the constructor annotations Jackson 3 needs (see section 6). |
+| `model` | API contracts: `BeerDTO`, `CustomerDTO` | Keep the Bean Validation annotations, and the constructor annotations Jackson 3 needs (see section 5). |
 | `entities` | JPA models with persistence constraints | Use `@UuidGenerator` and `@JdbcTypeCode(SqlTypes.VARCHAR)` for UUIDs stored as `varchar(36)`. Store `BeerStyle` as `SMALLINT`, matching migrations. |
 | `mappers` | MapStruct entity/DTO conversion | Generated mappers are Spring beans through `-Amapstruct.defaultComponentModel=spring`. |
 | `repositories` | Spring Data JPA repositories | `BeerRepository`, `CustomerRepository`; plain `JpaRepository` interfaces, no custom implementations. The three beer finders take a `Pageable` and return `Page<Beer>`. |
@@ -94,66 +94,18 @@ controller -> services -> repositories -> entities
 
 ---
 
-## 4. Database environments
+## 4. Topic rules in `.claude/rules/`
 
-| Environment | Database / connection | Schema management | Configuration |
-|---|---|---|---|
-| Default application and H2 tests | In-memory H2; Compose disabled via `spring.docker.compose.enabled=false` (it is on by default once `spring-boot-docker-compose` is on the classpath, and this line applies to every profile that does not override it) | Hibernate generates schema; Flyway off | `src/main/resources/application.properties` |
-| `localmysql` with Compose | `mysql:9.5` (pinned, not `latest`), host port **3308** (shared with the containers of other lessons: only one can run at a time), container `mysql-spring7-rest-sec17-chap180`, database `jt_spring7_rest_sec17_chap180_db` | Flyway on; `ddl-auto=validate` | `application-localmysql.properties` (`spring.docker.compose.enabled=true`) and `compose.yaml` |
-| `testcontainers` (tests only) | Shared `mysql:9.5` container; connection supplied by `@ServiceConnection` | Flyway on; `ddl-auto=validate` | `src/test/resources/application-testcontainers.properties` |
+Two topics live in their own file and load only when Claude reads or edits a matching file with its file tools (not through the shell). **Read them before answering about their topic**, even when no such file is open:
 
-The `localmysql` profile declares **no** `spring.datasource.*` of its own: url, user and password all come from Compose, so the profile only works with Compose enabled. It does configure a Hikari pool named `RestDB-Pool` (max 5 connections) and logs formatted SQL with its bind values.
-
-### Compose setup and lifecycle
-
-1. Copy `.env.example` to `.env` beside `compose.yaml`.
-2. Fill in `MYSQL_USER`, `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD`. The file is Git-ignored; Compose rejects missing values.
-3. Start with the `localmysql` command above. Boot waits for the container to become healthy.
-
-| Detail | Behavior |
-|---|---|
-| Project isolation | Keep the Compose project name `spring-7-rest-mvc-sb411-sec17-chap180` and the fixed `container_name` `mysql-spring7-rest-sec17-chap180`: both name this lecture, so Docker cannot mix the container up with one from another lesson. The project name matters most: when a container of the same project is already running, Boot skips `docker compose up` and connects to it, whatever its database. Rename project, container, volume and database together, and only when a new Flyway migration changes the schema: a lecture without one keeps the previous names, so the names show the chapter in which the current schema was first created. |
-| Graceful shutdown | `spring.docker.compose.stop.command=down` with `stop.arguments=-v` makes Boot run `docker compose down -v`, removing the container, network and the named data volume. The next start migrates and seeds a fresh database. |
-| Forced termination | No shutdown hook runs; the container and its data remain. The data directory is the **named** volume `mysql-spring7-rest-sec17-chap180-data` (declared in `compose.yaml` with an explicit `name:`, so Compose adds no project prefix), so a leftover can be inspected or removed by name instead of being an anonymous hash. |
-| Changed credentials or database name | `MYSQL_USER`, `MYSQL_PASSWORD` and `MYSQL_DATABASE` only affect an **empty** volume: renaming one without `docker compose down -v` produces `Access denied`. That command removes the old container and volume, and deletes their data. |
-
-The `src/scripts/*.sql` files are leftovers of the standalone MySQL of earlier lessons (port 3307); nothing uses them any more.
-
-### Migration rule
-
-**Add a new migration whenever an entity column changes; never edit an applied migration.**
-
-Store migrations in `src/main/resources/db/migration` using `V<n>__description.sql`. H2 can still start successfully when the MySQL schema is out of sync; `localmysql` validates it and fails.
+| File | Topic | Loaded for |
+|---|---|---|
+| `.claude/rules/database.md` | H2 / Compose MySQL / Testcontainers profiles, Compose lifecycle, migration rule | `compose.yaml`, `.env.example`, `src/main/resources/**`, `MySqlIT.java` |
+| `.claude/rules/testing.md` | test classes and their setup, seeded data, traps when writing a test, `MySqlIT` | `src/test/**` |
 
 ---
 
-## 5. Testing conventions
-
-### Test selection
-
-| Test pattern | Setup | Runner | Docker |
-|---|---|---|---|
-| `*ControllerTest` | `@WebMvcTest` with `@MockitoBean` services | Surefire (`test`) | No |
-| `*RepositoryTest`, `BootstrapDataTest` | `@DataJpaTest` | Surefire (`test`) | No |
-| `*ControllerIT` | `@SpringBootTest` with H2 and `@AutoConfigureMockMvc`; both call the controller directly where that is simpler and through `MockMvc` where the JSON matters. Data-changing tests are `@Transactional` | Failsafe (`verify`) | No |
-| `Spring7RestMvcApplicationTests` | `@SpringBootTest` context check | Surefire (`test`) | No |
-| `MySqlIT` | `@DataJpaTest`, extends `MySqlContainerBase` | Failsafe (`verify`) | Yes |
-
-Surefire selects `*Test` / `*Tests`; Failsafe selects `*IT`. `verify` runs unit tests first, then `BeerControllerIT`, `CustomerControllerIT` and `MySqlIT`.
-
-The controller integration tests depend on the seeded data, but never on a hard-coded total: `testListBeers` compares the page's `totalElements` with `beerRepository.count()`, and `BootstrapDataTest` derives its count from the parsed CSV. The search counts **are** fixed constants - 336 beers named `IPA`, 572 of style `IPA`, 324 both - so a change to `beers.csv` or to `BootstrapData.beerStyleOf` makes `BeerControllerIT` fail on purpose.
-
-### MySQL integration tests
-
-- Extend `MySqlContainerBase` in the test root package. It starts one `mysql:9.5` container per JVM, shared by subclasses and removed by Testcontainers' Ryuk at JVM exit.
-- The base class activates `testcontainers` and supplies connection details through `@ServiceConnection`; no manual datasource wiring is needed.
-- `repositories/MySqlIT` imports `BootstrapData` with `@Import` so the JPA slice seeds its data; it logs `### ... loaded` or `### ... Bootstrap skipped`. It also asserts that `beer_order` and `beer_order_line` use our column names (`update_date`, `version int`); a commented-out `testAllMigrationsApplied` documents why a Flyway state check would add nothing. It needs no `@AutoConfigureTestDatabase`: Boot 4.1's `NON_TEST` replacement policy retains the test-supplied datasource.
-- **Missing Docker must fail these tests, not skip them.** Use `test` for checks without Docker, or explicitly opt out of integration tests with `-DskipITs`.
-- Docker Compose is not involved in tests (`spring.docker.compose.skip.in-tests=true` by default).
-
----
-
-## 6. Gotchas
+## 5. Gotchas
 
 Traps of this stack (Boot 4.1 / Spring 7 / Hibernate 7 / Jackson 3 / Java 25). Check here before assuming an API behaves as in earlier versions.
 
@@ -162,10 +114,6 @@ Traps of this stack (Boot 4.1 / Spring 7 / Hibernate 7 / Jackson 3 / Java 25). C
 | JSON | **Use `JsonMapper` (`tools.jackson.databind.json.JsonMapper`), never the old `ObjectMapper`.** Jackson 3 keeps `ObjectMapper` alive, but this codebase moved off it everywhere - do not reintroduce it, not even in a new test. |
 | Jackson and Lombok | DTOs need `@NoArgsConstructor` and `@AllArgsConstructor` next to `@Builder`: Jackson 3 ignores Lombok's package-private builder constructor when deserializing. |
 | Mockito as an agent | Both runners load Mockito through `-javaagent` (JAR path from the `dependency:properties` goal), since self-attaching is being phased out in newer JDKs. Each forks its own JVM, so **change JVM arguments only in the shared `test.jvm.argLine` property in `pom.xml`**. |
-| Mockito `@Captor` | Boot 4 no longer initializes `@Captor` fields, so a `@WebMvcTest` class using captors also needs `@ExtendWith(MockitoExtension.class)`. |
-| `@Rollback` | Redundant: Spring rolls back `@Transactional` tests by default. Do not add it. |
 | Failsafe configuration | Version and execution goals come from the Spring Boot parent's `pluginManagement`; the pom only adds the plugin and its `argLine`. |
-| Test support modules | Boot 4 splits them (`spring-boot-starter-webmvc-test`, `-data-jpa-test`, ...), so `@WebMvcTest` and `@DataJpaTest` live under `org.springframework.boot.<module>.test.autoconfigure` - let the IDE resolve them rather than guessing. |
-| Flyway warning on MySQL 9.5 | `Using MySQL 9.5 which is newer than the version Flyway has been verified with` - expected, the migrations apply normally. Both the Compose service and the Testcontainers image are pinned to `mysql:9.5`; keep them equal so local runs and tests validate on the same server. |
 | Classpath files in a jar | Read a classpath resource through `Resource.getInputStream()`, never `getFile()`, `ResourceUtils.getFile()` or `new File(...)`: inside a jar it is an archive entry, not a file. **Tests never run from the jar, so a green build proves nothing** - see `docs/reading-classpath-files-from-a-jar.md`. |
 | Version-specific claims | The stack is bleeding edge. Verify against the JARs in `~/.m2` or current docs instead of recalling an API, and prove behaviour by running the tests. |
