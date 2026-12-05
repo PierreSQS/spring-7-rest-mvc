@@ -97,6 +97,29 @@ class CustomerControllerIT {
         assertThat(updatedCustomer.getEmail()).isEqualTo(customerEmail);
     }
 
+    // a PUT replaces the whole customer: unlike a PATCH, an email it leaves out is cleared
+    @Transactional
+    @Test
+    void updateExistingCustomerWithoutEmailClearsIt() {
+        // 1. a customer with an email (the seeded ones have none)
+        Customer customer = getFirstCustomer();
+        customer.setEmail("old@example.com");
+        customerRepository.saveAndFlush(customer);
+
+        // 2. a PUT carrying a name but no email
+        CustomerDTO customerDTO = CustomerDTO.builder()
+                .name("UPDATED")
+                .build();
+
+        ResponseEntity<Void> responseEntity = customerController.updateCustomerByID(customer.getId(), customerDTO);
+        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        // 3. the email is gone
+        Customer updatedCustomer = customerRepository.findById(customer.getId()).orElseThrow();
+        assertThat(updatedCustomer.getName()).isEqualTo("UPDATED");
+        assertThat(updatedCustomer.getEmail()).isNull();
+    }
+
     @Test
     void testPatchNotFound() {
         UUID customerId = UUID.randomUUID();

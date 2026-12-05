@@ -43,8 +43,7 @@ public class CustomerServiceJPA implements CustomerService {
     @Override
     public Optional<CustomerDTO> updateCustomerById(UUID customerId, CustomerDTO customer) {
         return customerRepository.findById(customerId).map(foundCustomer -> {
-            foundCustomer.setName(customer.getName());
-            foundCustomer.setEmail(customer.getEmail());
+            customerMapper.updateCustomerFromDto(customer, foundCustomer);
             return customerMapper.customerToCustomerDto(customerRepository.save(foundCustomer));
         });
     }
@@ -57,14 +56,15 @@ public class CustomerServiceJPA implements CustomerService {
         }).orElse(false);
     }
 
-    // The patching itself lives in CustomerMapper.updateCustomerFromDto: MapStruct copies every field
-    // the request carries and skips the null ones. Compare with JT's version, which patches only the
-    // name, by hand (JT-Origin/103-rel-persisting-relationships, CustomerServiceJPA).
+    // The patching itself lives in CustomerMapper.patchCustomerFromDto: MapStruct copies every field
+    // the request carries and skips the null ones. JT's version copied only the name, by hand, so a
+    // PATCH of the email answered 204 but changed nothing
+    // (JT-Origin/103-rel-persisting-relationships, CustomerServiceJPA).
     @Transactional
     @Override
     public Optional<CustomerDTO> patchCustomerById(UUID customerId, CustomerDTO customer) {
         return customerRepository.findById(customerId).map(foundCustomer -> {
-            customerMapper.updateCustomerFromDto(customer, foundCustomer);
+            customerMapper.patchCustomerFromDto(customer, foundCustomer);
             return customerMapper.customerToCustomerDto(customerRepository.save(foundCustomer));
         });
     }
