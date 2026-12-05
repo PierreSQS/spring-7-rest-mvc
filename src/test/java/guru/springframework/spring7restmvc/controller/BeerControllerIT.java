@@ -17,9 +17,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +36,7 @@ import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 06-10-2026
+ * Modified by Pierrot on 05-12-2026
  */
 @Slf4j
 @SpringBootTest
@@ -233,6 +236,29 @@ class BeerControllerIT {
                 .andExpect(status().isBadRequest());
 
         assertThat(getFirstBeer().getBeerName()).isEqualTo(beer.getBeerName());
+    }
+
+    @Transactional
+    @Test
+    void testPostBeerNameTooLong() throws Exception {
+        // 1. a valid BeerDTO, except its name: 51 characters
+        BeerDTO beerDTO = BeerDTO.builder()
+                .beerStyle(BeerStyle.IPA)
+                .upc("123456789012")
+                .price(BigDecimal.TEN)
+                .beerName("N".repeat(51))
+                .build();
+
+        // 2. POST it to BEER_PATH as JSON
+        ResultActions perform = mockMvc.perform(post(BeerController.BEER_PATH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .content(jsonMapper.writeValueAsString(beerDTO)));
+
+        // 3. expect 400, and the body naming the field beerName with its message
+        perform.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$[0].beerName")
+                        .value("Beer name must not exceed 50 characters"));
     }
 
     @Test
