@@ -15,8 +15,8 @@ A beer and customer REST API built alongside John Thompson's **Spring Framework 
 | Libraries | Spring Data JPA, MapStruct, Lombok, Flyway |
 | Root package | `guru.springframework.spring7restmvc` |
 | Entry point | `Spring7RestMvcApplication` |
-| Branches | One per lesson (e.g. `78-fly-add-column`), merged forward into the next |
-| Commits | Include the course section: `Sec11_Chap124-XX: ...` |
+| Branches | One per lesson (e.g. `78-fly-add-column`), each created from the tip of the previous one; never merged into `master`, occasionally merged between lesson branches |
+| Commits | Include the course section: `Sec11_Chap124-X: ...` |
 
 ### Documentation
 
