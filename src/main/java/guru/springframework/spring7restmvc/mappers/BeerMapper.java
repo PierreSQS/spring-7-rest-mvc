@@ -10,7 +10,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 25-09-2026
+ * Modified by Pierrot on 05-12-2026
  */
 @Mapper
 public interface BeerMapper {
@@ -26,8 +26,9 @@ public interface BeerMapper {
      * Copies the fields a PATCH request carries onto an existing beer: MapStruct generates one null
      * check per property ({@code IGNORE}), so a new field needs no change in the service.
      * <p>
-     * The id, the version, the timestamps, the order lines and the categories are owned by the
-     * persistence layer, so a request body cannot overwrite them.
+     * Never taken from the request body: the id (the beer was loaded by the id in the URL), the
+     * version and the two dates (Hibernate maintains them), and the order lines and categories (the
+     * DTO has no such fields).
      */
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
@@ -36,6 +37,6 @@ public interface BeerMapper {
     @Mapping(target = "updateDate", ignore = true)
     @Mapping(target = "beerOrderLines", ignore = true)
     @Mapping(target = "categories", ignore = true)
-    void updateBeerFromDto(BeerDTO dto, @MappingTarget Beer beer);
+    void patchBeerFromDto(BeerDTO dto, @MappingTarget Beer beer);
 
 }

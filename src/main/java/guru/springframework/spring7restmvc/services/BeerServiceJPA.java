@@ -124,14 +124,15 @@ public class BeerServiceJPA implements BeerService {
         }).orElse(false);
     }
 
-    // The patching itself lives in BeerMapper.updateBeerFromDto: MapStruct copies every field the
-    // request carries and skips the null ones. Compare with JT's version, which does it by hand with
-    // one if-block per field (JT-Origin/102-rel-beer-order-repository, BeerServiceJPA).
+    // The patching itself lives in BeerMapper.patchBeerFromDto: MapStruct copies every field the
+    // request carries and skips the null ones. JT's version had one if-block per field, by hand: a
+    // new field needed a new if-block, and a blank name answered 204 but changed nothing instead of
+    // being refused (JT-Origin/102-rel-beer-order-repository, BeerServiceJPA).
     @Transactional
     @Override
     public Optional<BeerDTO> patchBeerById(UUID beerId, BeerDTO beer) {
         return beerRepository.findById(beerId).map(foundBeer -> {
-            beerMapper.updateBeerFromDto(beer, foundBeer);
+            beerMapper.patchBeerFromDto(beer, foundBeer);
             return beerMapper.beerToBeerDto(beerRepository.save(foundBeer));
         });
     }
