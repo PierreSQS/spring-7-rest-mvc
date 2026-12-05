@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -24,10 +25,12 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Modified by Pierrot on 22-09-2026
+ * Modified by Pierrot on 05-12-2026
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -153,6 +156,29 @@ class CustomerControllerIT {
 
         assertThat(customerRepository.findById(customer.getId()).orElseThrow().getName())
                 .isEqualTo(customer.getName());
+    }
+
+    @Transactional
+    @Test
+    void testPostCustomerEmailTooLong() throws Exception {
+        // 1. a valid CustomerDTO, except its email: a well-formed address of 256 characters,
+        //    so that only @Size refuses it (@Email allows at most 64 characters before the @)
+        String email = "a".repeat(64) + "@" + "b".repeat(63) + "." + "c".repeat(63) + "." + "d".repeat(59) + ".com";
+        CustomerDTO customerDTO = CustomerDTO.builder()
+                .email(email)
+                .name("POST").build();
+
+        // 2. POST it to CUSTOMER_PATH as JSON
+        ResultActions perform = mockMvc.perform(post(CustomerController.CUSTOMER_PATH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .content(jsonMapper.writeValueAsString(customerDTO)));
+
+        // 3. expect 400, and the body naming the field email with its message - the only error
+        assertThat(email).hasSize(256);
+        perform.andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].email").value("Email must not exceed 255 characters"));
     }
 
     @Transactional
