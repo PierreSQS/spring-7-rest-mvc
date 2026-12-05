@@ -31,7 +31,7 @@ import java.util.UUID;
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 17-09-2026
+ * Modified by Pierrot on 05-12-2026
  */
 @Getter
 @Setter
@@ -50,12 +50,12 @@ public class Beer {
     @Version
     private Integer version;
 
-    @NotBlank
+    @NotBlank(message = "Beer name must not be blank")
     @Size(max = 50, message = "Beer name must not exceed 50 characters")
     @Column(length = 50)
     private String beerName;
 
-    @NotNull
+    @NotNull(message = "Beer style must not be null")
     @JdbcTypeCode(SqlTypes.SMALLINT)
     private BeerStyle beerStyle;
 

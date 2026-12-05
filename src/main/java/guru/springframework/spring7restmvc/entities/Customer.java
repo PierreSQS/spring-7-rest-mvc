@@ -24,7 +24,7 @@ import java.util.UUID;
 
 /**
  * Created by jt, Spring Framework Guru.
- * Modified by Pierrot on 17-09-2026
+ * Modified by Pierrot on 05-12-2026
  */
 @Getter
 @Setter
@@ -40,7 +40,7 @@ public class Customer {
     private UUID id;
 
     /** A PATCH or PUT carrying an empty name must fail rather than silently keep the old one. */
-    @NotBlank
+    @NotBlank(message = "Customer name must not be blank")
     private String name;
 
     private String email;

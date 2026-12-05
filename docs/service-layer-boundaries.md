@@ -85,6 +85,10 @@ its body legitimately has a `null` name; demanding one there would make partial 
 entity keeps its own `@NotBlank` as the last line of defence - the DTO check is about answering the
 client properly, not about replacing the database constraint.
 
+A PATCH refused there no longer gets an empty body either: `CustomErrorController` reads the field and
+the message from the root `ConstraintViolationException`, so the client receives the same
+`{field: message}` list as for an invalid DTO (`testPatchBeerBlankName`, `testPatchCustomerBlankName`).
+
 **Pinned by** three tests in `CustomerControllerTest`: a blank name on PUT, a blank name on POST and a
 malformed email each answer `400` with one field error.
 

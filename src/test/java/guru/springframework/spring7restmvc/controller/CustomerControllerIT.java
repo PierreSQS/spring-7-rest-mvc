@@ -175,7 +175,8 @@ class CustomerControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(Map.of("name", " "))))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$[0].name").value("Customer name must not be blank"));
 
         assertThat(customerRepository.findById(customer.getId()).orElseThrow().getName())
                 .isEqualTo(customer.getName());

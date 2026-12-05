@@ -233,7 +233,9 @@ class BeerControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(beerMap)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$[0].beerName")
+                        .value("Beer name must not exceed 50 characters"));
 
         assertThat(getFirstBeer().getBeerName()).isEqualTo(beer.getBeerName());
     }
@@ -270,7 +272,9 @@ class BeerControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(Map.of("beerName", " "))))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$[0].beerName")
+                        .value("Beer name must not be blank"));
 
         assertThat(getFirstBeer().getBeerName()).isEqualTo(beer.getBeerName());
     }

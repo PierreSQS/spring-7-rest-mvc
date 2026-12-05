@@ -90,7 +90,7 @@ controller -> services -> repositories -> entities
 | Successful PUT / PATCH / DELETE | `204` |
 | Missing entity | `NotFoundException`, annotated with `@ResponseStatus(404)` |
 | Invalid request DTO | `CustomErrorController` (`@ControllerAdvice`) handles `MethodArgumentNotValidException`: `400` with a list of `{field: message}` maps |
-| JPA transaction validation failure | `CustomErrorController` handles `TransactionSystemException`: plain `400` |
+| JPA transaction validation failure | `CustomErrorController` handles `TransactionSystemException`: `400` with a list of `{field: message}` maps, read from the root `ConstraintViolationException` (plain `400` if the root cause is something else) |
 
 ---
 
