@@ -10,9 +10,9 @@ Créé le 17-10-2026.
 
 ## Table des matières
 
-31 règles, numérotées R1 à R31 dans l'ordre où elles ont été apprises - donc pas dans
+32 règles, numérotées R1 à R32 dans l'ordre où elles ont été apprises - donc pas dans
 l'ordre des sections : R19 est rangée avec les fichiers, R20-R21 avec les lambdas, R22-R23 avec Hibernate,
-R24 avec PUT et PATCH, R25-R26 avec la base de données, R27 et R30 avec Spring Security, R28-R29 et R31 avec les tests.
+R24 avec PUT et PATCH, R25-R26 avec la base de données, R27 et R30 avec Spring Security, R28-R29 et R31 avec les tests, R32 avec Git.
 
 
 **1. MapStruct et DTO**
@@ -72,6 +72,10 @@ R24 avec PUT et PATCH, R25-R26 avec la base de données, R27 et R30 avec Spring 
 
 - [R25 — Une migration Flyway déjà appliquée ne se modifie plus, même d'une ligne](#r25--une-migration-flyway-déjà-appliquée-ne-se-modifie-plus-même-dune-ligne)
 - [R26 — `java -jar` : le dossier de lancement compte, et Docker Compose n'est pas dans le jar](#r26--java--jar--le-dossier-de-lancement-compte-et-docker-compose-nest-pas-dans-le-jar)
+
+**10. Git : worktrees et jonctions**
+
+- [R32 — Un même dépôt, plusieurs workspaces, et une branche ouverte dans chacun](#r32--un-même-dépôt-plusieurs-workspaces-et-une-branche-ouverte-dans-chacun)
 
 ---
 ## 1. MapStruct et DTO
@@ -1336,3 +1340,88 @@ java -Dspring.profiles.active=localmysql -jar target/spring-7-rest-mvc-0.0.1-SNA
 
 Preuve (31-10-2026) : `Database: jdbc:mysql://localhost:3308/jt_spring7_rest_sec22_assn25_db`,
 `Schema ... is up to date`, `Tomcat started on port 8081`.
+
+---
+
+## 10. Git : worktrees et jonctions
+
+### R32 — Un même dépôt, plusieurs workspaces, et une branche ouverte dans chacun
+
+**Contexte.** Le skill `project-documentation` (les règles d'écriture de ces notes) devait être suivi
+par Git, sans disparaître à chaque changement de branche du projet (05-12-2026). Solution : son seul
+fichier `SKILL.md` est sur la branche `notes`, ouverte dans un deuxième worktree. Claude cherche
+ses skills dans `.claude\skills` du projet, Codex dans `.agents\skills` ; dans chacun, le dossier
+`project-documentation` est une jonction Windows qui renvoie vers le dossier de ce fichier.
+
+**La règle.**
+
+- Un **worktree** (*working tree*) est un **workspace** d'un dépôt Git : un dossier Windows ordinaire
+  où une branche est ouverte (*checked out*), et où l'on travaille normalement : modifier, `commit`, `push`.
+- Ce n'est **pas un snapshot** : il avance avec sa branche. Ce n'est **pas une copie** non plus : les
+  commits, les branches et les stashes restent dans le seul dépôt, que tous les worktrees partagent.
+- Une branche ne peut être ouverte que dans **un seul** worktree à la fois.
+- Une **jonction** Windows (*directory junction*, cousine du *symlink* d'Unix) est un dossier-renvoi :
+  tout programme qui l'ouvre (Claude, Codex, IntelliJ) est conduit vers le vrai dossier. Ce n'est pas
+  un raccourci `.lnk` (*Verknüpfung*), que seul l'Explorateur Windows suit.
+
+**Exemple dans le projet** (sur le disque, au 06-12-2026) :
+
+```text
+                    ┌──────────────────────────────────────────┐
+  GIT               │  spring-7-rest-mvc\.git   (LE dépôt)      │
+                    │  toutes les branches : 110, 133, notes... │
+                    └──────────────────────────────────────────┘
+                        ▲ vrai dossier .git        ▲ fichier .git = renvoi vers le dépôt
+                        │                          │
+  WORKTREES   ┌─────────┴──────────────┐  ┌────────┴───────────────────┐
+  (dossiers)  │ spring-7-rest-mvc      │  │ spring-7-rest-mvc-notes    │
+              │ branche 110 ouverte    │  │ branche notes ouverte      │
+              │                        │  │                            │
+  JONCTIONS   │ .claude\skills\... ────┼──┼──► skills\...\SKILL.md     │
+  (Windows)   │ .agents\skills\... ────┼──┼──►                         │
+              └────────────────────────┘  └────────────────────────────┘
+```
+
+- Un commit fait dans `spring-7-rest-mvc-notes` est rangé dans `spring-7-rest-mvc\.git` : depuis le
+  projet, `git log notes` le montre aussitôt.
+- Les deux jonctions sont exclues dans `.git/info/exclude` du projet : un `git switch` ne les touche
+  jamais, le skill sert donc sur toutes les branches.
+- Le dossier voisin `spring-7-rest-mvc-bkup` n'est **pas** un worktree : c'est une copie complète
+  avec son propre `.git`, un dépôt à part. Un commit fait dedans n'existe pas dans `spring-7-rest-mvc`.
+
+**Pourquoi pas un commit du skill sur une branche de leçon.** Git efface les fichiers qu'il suit quand
+la branche d'arrivée ne les contient pas : le skill disparaîtrait au passage sur une branche sans lui,
+et chaque branche finirait avec sa propre version.
+
+**Les commandes pour afficher les worktrees, leurs commits et les jonctions** (lancées depuis
+le dossier `spring-7-rest-mvc`) :
+
+- **a.** Les worktrees du dépôt - pour chacun : le **dossier**, son **dernier commit**, et entre crochets la **branche ouverte** :
+
+  ```text
+  $ git worktree list
+  C:/Pierrot/05_Git_Repositories/Udemy/JohnThomson/spring-7-rest-mvc                fbcd87b1 [110-spring-sec-maven-deps-sb420]
+  C:/Pierrot/05_Git_Repositories/Udemy/JohnThomson/spring-7-rest-mvc-issue69-codex  039e8168 [exp-issue69-codex]
+  C:/Pierrot/05_Git_Repositories/Udemy/JohnThomson/spring-7-rest-mvc-notes          e0b10905 [notes]
+  └─────────────────────────────────── dossier ───────────────────────────────────┘ └commit┘ └─────── branche ouverte ───────┘
+  ```
+
+- **b.** Les commits de `notes`, vus depuis le worktree de la branche 110 :
+
+  ```text
+  $ git log --oneline -3 notes
+  e0b10905 (origin/notes, notes) Sec22_Chap221-X: rule R10 says which red counts, a failure and not an error (#34)
+  a0634d59 Sec41_Chap378-X: the Section 41 review says what justifies the contract copy today (#20)
+  0ef0425d Sec41_Chap378-X: the Section 41 review is corrected where a later commit made it false (#20)
+  ```
+
+- **c.** Une jonction - `<JUNCTION>` au lieu de `<DIR>`, et entre crochets le vrai dossier
+  (dans l'Explorateur Windows : une petite flèche sur l'icône). Cette commande se tape dans
+  PowerShell ou `cmd`, pas dans Git Bash :
+
+  ```text
+  > cmd /c dir .claude\skills
+  05.12.2026  21:33    <JUNCTION>     project-documentation [\??\C:\Pierrot\05_Git_Repositories\Udemy\JohnThomson\spring-7-rest-mvc-notes\skills\project-documentation]
+  ```
+
+Preuve : ces trois commandes, lancées le 05 et le 06-12-2026.
