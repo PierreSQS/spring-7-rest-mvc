@@ -1393,8 +1393,8 @@ ses skills dans `.claude\skills` du projet, Codex dans `.agents\skills` ; dans c
 la branche d'arrivée ne les contient pas : le skill disparaîtrait au passage sur une branche sans lui,
 et chaque branche finirait avec sa propre version.
 
-**Les commandes pour afficher les worktrees, leurs commits et les jonctions** (lancées depuis
-le dossier `spring-7-rest-mvc`) :
+**Les commandes pour afficher les worktrees, leurs commits et les jonctions, et pour reconnaître un
+worktree annexe** (lancées depuis le dossier `spring-7-rest-mvc`, sauf indication contraire) :
 
 - **a.** Les worktrees du dépôt - pour chacun : le **dossier**, son **dernier commit**, et entre crochets la **branche ouverte** :
 
@@ -1424,4 +1424,22 @@ le dossier `spring-7-rest-mvc`) :
   05.12.2026  21:33    <JUNCTION>     project-documentation [\??\C:\Pierrot\05_Git_Repositories\Udemy\JohnThomson\spring-7-rest-mvc-notes\skills\project-documentation]
   ```
 
-Preuve : ces trois commandes, lancées le 05 et le 06-12-2026.
+- **d.** Worktree annexe ou vrai dépôt ? Regarder `.git` dans le dossier (Git Bash) : le **premier caractère**
+  de la ligne de `ls` dit si c'est un **fichier** (`-`) ou un **dossier** (`d`).
+
+  ```text
+  # dans spring-7-rest-mvc-issue69-codex : un FICHIER de 122 octets -> worktree annexe
+  $ ls -al .git
+  -rw-r--r-- 1 messina 1049089 122 Nov 28 16:32 .git
+  $ cat .git
+  gitdir: C:/Pierrot/05_Git_Repositories/Udemy/JohnThomson/spring-7-rest-mvc/.git/worktrees/spring-7-rest-mvc-issue69-codex
+
+  # dans spring-7-rest-mvc : un DOSSIER -> vrai dépôt
+  $ ls -la .git
+  drwxr-xr-x 1 messina 1049089   0 Dec  6 13:33 ./
+  ```
+
+  Un dossier `.git` ne dit pas encore lequel des deux : le worktree principal (`spring-7-rest-mvc`) ou un
+  dépôt à part (`spring-7-rest-mvc-bkup`). `git worktree list`, lancé dedans, montre s'il a des annexes.
+
+Preuve : ces commandes, lancées le 05 et le 06-12-2026.
