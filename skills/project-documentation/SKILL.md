@@ -141,6 +141,14 @@ Each code block is surrounded by blank lines, otherwise it is not rendered:
 - **Label honestly:** `Exemple dans le projet : <full path>` for an illustration; `Preuve :` only for a test or a commit
   that proves the rule.
 - **No reference to a conversation** ("comme dit plus haut", "comme vu ensemble"): the document must stand alone.
+- **Say who does what, where and how - no vague verb or pronoun.** "Claude et Codex y arrivent" leaves the
+  reader guessing; write "Claude cherche ses skills dans `.claude\skills`; le dossier `project-documentation`
+  y est une jonction qui renvoie vers ...". Same for words picked up in the conversation ("le toucher"):
+  they mean nothing a year later.
+- **A heading says what follows**, plainly: "Les commandes pour afficher les worktrees", not a catchy label.
+- **Show the real output of a command**, copied from the terminal, in a `text` block with the command on
+  its first line. To explain its columns, add one line of brackets under them
+  (`└── dossier ──┘ └commit┘ └── branche ──┘`) instead of describing the output in words.
 
 ## 6. Where documents go
 
@@ -161,6 +169,7 @@ Check:
 - [ ] every code block comes from Git, cuts are marked `// ...`;
 - [ ] every branch cited is pushed and written in full;
 - [ ] no unexplained technical term or variable, no "le dossier", every abstract sentence has its example;
+- [ ] every sentence names who does what and where (no "y arrivent", no conversation words);
 - [ ] every "why" gives its cause first, in named sentences, with no tool internals unless they are the subject;
 - [ ] no list of ideas not done (they are GitHub issues);
 - [ ] new document on `notes` -> line in `README.md`.
