@@ -126,3 +126,30 @@ branche du DERNIER message.
 - le vrai repère est le nom donné avec `/rename` (section 4) ;
 - reprendre une conversation ne change PAS de branche : d'abord `git switch <branche>`,
   ensuite `/resume`.
+
+## 6. Les fichiers `.claude/rules/` : Claude ne les connaît pas avant d'avoir ouvert un fichier concerné
+
+**Contexte :** pour alléger `CLAUDE.md`, que Claude lit en entier au début de chaque conversation,
+les règles des tests et de la base de données ont été déplacées dans `.claude/rules/testing.md`
+et `.claude/rules/database.md` (05-12-2026, commit `e680c34e` sur la branche
+`110-spring-sec-maven-deps-sb420`).
+
+**Comment ça marche :** chacun de ces fichiers commence par la liste des fichiers du projet
+qu'il concerne (`paths:`). Claude Code donne `testing.md` à Claude seulement au moment où
+Claude ouvre ou modifie un fichier sous `src/test/`. Avant ce moment, Claude ne sait même pas
+que `testing.md` existe.
+
+| Situation | `testing.md` donné à Claude ? |
+|---|---|
+| Claude ouvre `CustomerControllerIT.java` pour écrire un test | oui, automatiquement |
+| je demande « on utilise quoi pour les assertions ? », sans fichier de test ouvert | **non** : Claude répond sans ces règles |
+
+**Ce qui s'est passé le 30-11-2026 :** Claude m'a proposé un ticket (faire lire au test
+`BeerControllerRestAssuredIT` le fichier généré `target/oa3.yml`) que la ligne 18 de
+`testing.md` réglait déjà. Il n'avait pas ces règles sous les yeux.
+
+**La règle :**
+- `CLAUDE.md` garde un aiguillage (§4) : un tableau qui nomme chaque fichier de `.claude/rules/`
+  et son sujet, avec la consigne pour Claude de lire le fichier avant de répondre sur ce sujet,
+  même si aucun fichier concerné n'est ouvert ;
+- sans cet aiguillage, Claude ignorerait que ces règles existent jusqu'au premier fichier ouvert.
