@@ -5,7 +5,7 @@ paths:
 
 # Testing conventions
 
-Loaded with `CLAUDE.md` when Claude reads or edits a file under `src/test/`. Moved out of `CLAUDE.md` to keep the context of every session small.
+Loaded with `AGENTS.md` when Claude reads or edits a file under `src/test/`. Moved out of `AGENTS.md` to keep the context of every session small.
 
 ## Assertions
 

@@ -8,7 +8,7 @@ paths:
 
 # Database environments and profiles
 
-Loaded with `CLAUDE.md` when Claude reads or edits one of the files above. Moved out of `CLAUDE.md` to keep the context of every session small.
+Loaded with `AGENTS.md` when Claude reads or edits one of the files above. Moved out of `AGENTS.md` to keep the context of every session small.
 
 | Environment | Database / connection | Schema management | Configuration |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Flyway warns `Using MySQL 9.5 which is newer than the version Flyway has been ve
 
 1. Copy `.env.example` to `.env` beside `compose.yaml`.
 2. Fill in `MYSQL_USER`, `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD`. The file is Git-ignored; Compose rejects missing values.
-3. Start with the `localmysql` command of `CLAUDE.md` section 2. Boot waits for the container to become healthy.
+3. Start with the `localmysql` command of `AGENTS.md` section 2. Boot waits for the container to become healthy.
 
 | Detail | Behavior |
 |---|---|
