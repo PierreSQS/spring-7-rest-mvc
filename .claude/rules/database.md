@@ -8,7 +8,7 @@ paths:
 
 # Database environments and profiles
 
-Loaded with `AGENTS.md` when Claude reads or edits one of the files above. Moved out of `AGENTS.md` to keep the context of every session small.
+Loaded with `AGENTS.md` when Claude reads or edits one of the files above.
 
 | Environment | Database / connection | Schema management | Configuration |
 |---|---|---|---|

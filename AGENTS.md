@@ -80,7 +80,7 @@ controller -> services -> repositories -> entities
 
 **Persistence:** keep `@Version` for optimistic locking. Let `@CreationTimestamp` and `@UpdateTimestamp` populate `createdDate` and `updateDate`; do not assign them manually. Open-in-view is disabled, and all collections - the `@OneToMany` sides `Customer.beerOrders`, `BeerOrder.beerOrderLines`, `Beer.beerOrderLines` and the `@ManyToMany` pair `Beer.categories` / `Category.beers` - are lazy (the JPA default): read them inside a transaction, or they throw `LazyInitializationException`. `Beer.categories` owns the join table `beer_category`; `Category.beers` is its `mappedBy` mirror (see `docs/relationship-owner-and-mirror.md`). Every table names its columns `created_date`, `update_date` and `version integer` - including `beer_order` and `beer_order_line` (`V3`), where JT uses `last_modified_date` and `version bigint`; map their entities to `updateDate` and `Integer version`, not to his `lastModifiedDate` / `Long`.
 
-**Annotation processing:** `pom.xml` registers Lombok, lombok-mapstruct-binding and mapstruct-processor for `default-compile`. MapStruct's version is pinned explicitly because Boot does not manage it.
+**Annotation processing:** `pom.xml` registers Lombok, lombok-mapstruct-binding and mapstruct-processor, with `-Amapstruct.defaultComponentModel=spring`, in both `default-compile` and `default-testCompile`. Keep the two executions identical: when they differ, IntelliJ splits main and test into two modules. MapStruct's version is pinned explicitly because Boot does not manage it.
 
 ### HTTP behavior
 
