@@ -96,7 +96,7 @@ controller -> services -> repositories -> entities
 
 ## 4. Topic rules in `.claude/rules/`
 
-Two topics live in their own file and load only when Claude reads or edits a matching file with its file tools (not through the shell). **Read them before answering about their topic**, even when no such file is open:
+Two topics live in their own file. **Before answering about one of them, read its file**, even when no matching file is open:
 
 | File | Topic | Loaded for |
 |---|---|---|
